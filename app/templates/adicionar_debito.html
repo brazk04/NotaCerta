@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adicionar Débito - Cantina Escolar</title>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background-color: #1e1e1e;
+            min-height: 100vh;
+            color: #ffffff;
+        }
+
+        .navbar {
+            background-color: #2d2d2d;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo-container h1 {
+            font-size: 1.5rem;
+        }
+
+        .back-btn {
+            background-color: transparent;
+            border: 2px solid #ffffff;
+            color: #ffffff;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+
+        .back-btn:hover {
+            background-color: #ffffff;
+            color: #1e1e1e;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .form-container {
+            background-color: #2d2d2d;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-title {
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #404040;
+            color: #ffffff;
+            font-size: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #e0e0e0;
+            font-size: 0.9rem;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 0.8rem;
+            background-color: #333333;
+            border: 2px solid #404040;
+            border-radius: 4px;
+            color: #ffffff;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #ffffff;
+            box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.1);
+        }
+
+        .produto-section {
+            background-color: #333333;
+            padding: 2rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+        }
+
+        .produto-section h3 {
+            color: #ffffff;
+            margin-bottom: 1.5rem;
+            font-size: 1.2rem;
+            text-align: center;
+        }
+
+        .custom-dropdown {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+
+        .dropdown-button {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, #404040, #333333);
+            border: 2px solid #555555;
+            border-radius: 8px;
+            color: #ffffff;
+            font-size: 1rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .dropdown-button:hover {
+            border-color: #ffffff;
+            background: linear-gradient(135deg, #555555, #404040);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 255, 255, 0.1);
+        }
+
+        .dropdown-button.active {
+            border-color: #ffffff;
+            background: linear-gradient(135deg, #555555, #404040);
+        }
+
+        .dropdown-arrow {
+            transition: transform 0.3s ease;
+            font-size: 1.2rem;
+        }
+
+        .dropdown-button.active .dropdown-arrow {
+            transform: rotate(180deg);
+        }
+
+        .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background-color: #2d2d2d;
+            border: 2px solid #555555;
+            border-top: none;
+            border-radius: 0 0 8px 8px;
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 1000;
+            display: none;
+        }
+
+        .dropdown-menu.show {
+            display: block;
+            animation: slideDown 0.2s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .dropdown-item {
+            padding: 1rem;
+            cursor: pointer;
+            border-bottom: 1px solid #404040;
+            transition: all 0.2s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .dropdown-item:hover {
+            background-color: #404040;
+            color: #ffffff;
+        }
+
+        .dropdown-item:last-child {
+            border-bottom: none;
+        }
+
+        .produto-nome {
+            font-weight: 500;
+        }
+
+        .produto-preco {
+            color: #4CAF50;
+            font-weight: bold;
+        }
+
+        .quantidade-section {
+            display: grid;
+            grid-template-columns: 1fr auto auto;
+            gap: 1rem;
+            align-items: end;
+            margin-bottom: 1.5rem;
+        }
+
+        .quantidade-input {
+            max-width: 100px;
+        }
+
+        .add-produto-btn {
+            background: linear-gradient(135deg, #ffffff, #e0e0e0);
+            color: #1e1e1e;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+            font-size: 1rem;
+        }
+
+        .add-produto-btn:hover {
+            background: linear-gradient(135deg, #e0e0e0, #cccccc);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 255, 255, 0.2);
+        }
+
+        .add-produto-btn:disabled {
+            background: #555555;
+            color: #999999;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .produtos-selecionados {
+            margin-top: 1.5rem;
+        }
+
+        .produto-item {
+            background: linear-gradient(135deg, #404040, #333333);
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 0.8rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid #555555;
+            transition: all 0.3s ease;
+        }
+
+        .produto-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .produto-info {
+            flex: 1;
+        }
+
+        .produto-info strong {
+            color: #ffffff;
+            font-size: 1.1rem;
+        }
+
+        .produto-details {
+            color: #cccccc;
+            font-size: 0.9rem;
+            margin-top: 0.3rem;
+        }
+
+        .produto-controls {
+            display: flex;
+            gap: 0.8rem;
+            align-items: center;
+        }
+
+        .quantidade-control {
+            width: 70px;
+            padding: 0.4rem;
+            background: #2d2d2d;
+            border: 1px solid #555;
+            color: white;
+            border-radius: 4px;
+            text-align: center;
+        }
+
+        .remove-produto-btn {
+            background: linear-gradient(135deg, #dc3545, #c82333);
+            color: white;
+            border: none;
+            padding: 0.5rem 0.8rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .remove-produto-btn:hover {
+            background: linear-gradient(135deg, #c82333, #bd2130);
+            transform: scale(1.05);
+        }
+
+        .total-section {
+            background: linear-gradient(135deg, #333333, #2d2d2d);
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-top: 1.5rem;
+            text-align: center;
+            border: 2px solid #555555;
+        }
+
+        .total-label {
+            color: #cccccc;
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .total-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #4CAF50;
+            text-shadow: 0 0 10px rgba(76, 175, 80, 0.3);
+        }
+
+        .limite-info {
+            background: linear-gradient(135deg, #404040, #333333);
+            padding: 1.2rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            font-size: 0.95rem;
+            border: 1px solid #555555;
+        }
+
+        .limite-warning {
+            background: linear-gradient(135deg, #dc3545, #c82333);
+            color: white;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            font-weight: 500;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(220, 53, 69, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(220, 53, 69, 0); }
+        }
+
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+            cursor: pointer;
+        }
+
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 1px solid #404040;
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+            text-decoration: none;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #ffffff, #e0e0e0);
+            color: #1e1e1e;
+            flex: 1;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: linear-gradient(135deg, #e0e0e0, #cccccc);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-primary:disabled {
+            background: #555555;
+            color: #999999;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 2px solid #404040;
+            color: #ffffff;
+        }
+
+        .btn-secondary:hover {
+            background-color: #404040;
+            transform: translateY(-2px);
+        }
+
+        ::placeholder {
+            color: #666666;
+        }
+
+        .empty-produtos {
+            text-align: center;
+            color: #808080;
+            padding: 3rem;
+            background: linear-gradient(135deg, #333333, #2d2d2d);
+            border-radius: 8px;
+            border: 2px dashed #555555;
+        }
+
+        .empty-produtos a {
+            color: #4CAF50;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .empty-produtos a:hover {
+            text-decoration: underline;
+        }
+
+        .form-section {
+            margin-bottom: 2rem;
+        }
+
+        .form-section h2 {
+            color: #808080;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Scrollbar personalizada para o dropdown */
+        .dropdown-menu::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .dropdown-menu::-webkit-scrollbar-track {
+            background: #333333;
+        }
+
+        .dropdown-menu::-webkit-scrollbar-thumb {
+            background: #555555;
+            border-radius: 4px;
+        }
+
+        .dropdown-menu::-webkit-scrollbar-thumb:hover {
+            background: #666666;
+        }
+
+        /* Estilos para mensagens do Django */
+        .messages-container {
+            margin-bottom: 2rem;
+        }
+
+        .message {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            border-left: 4px solid;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message-success {
+            background-color: rgba(76, 175, 80, 0.1);
+            border-left-color: #4CAF50;
+            color: #4CAF50;
+        }
+
+        .message-warning {
+            background-color: rgba(255, 193, 7, 0.1);
+            border-left-color: #FFC107;
+            color: #FFC107;
+        }
+
+        .message-error {
+            background-color: rgba(244, 67, 54, 0.1);
+            border-left-color: #f44336;
+            color: #f44336;
+        }
+
+        .message-info {
+            background-color: rgba(33, 150, 243, 0.1);
+            border-left-color: #2196F3;
+            color: #2196F3;
+        }
+
+        .message-icon {
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .message-text {
+            flex: 1;
+            font-weight: 500;
+        }
+
+        .message-close {
+            background: none;
+            border: none;
+            color: inherit;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: background-color 0.2s;
+        }
+
+        .message-close:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo-container">
+            <h1>Cantina Escolar</h1>
+        </div>
+        <a href="{% url 'index' %}" class="back-btn">Voltar</a>
+    </nav>
+
+    <div class="container">
+        <!-- Mensagens do Django -->
+        {% if messages %}
+        <div class="messages-container">
+            {% for message in messages %}
+            <div class="message message-{{ message.tags }}">
+                <span class="message-icon">
+                    {% if message.tags == 'success' %}✅{% elif message.tags == 'warning' %}⚠️{% elif message.tags == 'error' %}❌{% else %}ℹ️{% endif %}
+                </span>
+                <span class="message-text">{{ message }}</span>
+                <button type="button" class="message-close" onclick="this.parentElement.remove()">×</button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <form method="POST" action="{% url 'adicionar_debito' aluno.id %}" class="form-container" id="debitoForm">
+            {% csrf_token %}
+            <h1 class="form-title">Adicionar Débito</h1>
+            
+            <div class="form-section">
+                <div class="form-group">
+                    <label for="aluno">Nome do Aluno</label>
+                    <input type="text" id="aluno" name="aluno" required 
+                           placeholder="Digite o nome do aluno" value="{{ aluno.nome }}" readonly>
+                </div>
+
+                {% if aluno.tem_limite %}
+                <div class="limite-info" id="limiteInfo">
+                    <strong>💳 Limite de Crédito:</strong> R$ {{ aluno.limite_credito|floatformat:2 }}<br>
+                    <strong>💰 Débito Atual:</strong> R$ <span id="debitoAtualDisplay">{{ aluno.get_debito_atual|floatformat:2 }}</span><br>
+                    <strong>✅ Disponível:</strong> R$ <span id="disponivelDisplay">{{ disponivel|floatformat:2 }}</span>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="form-section">
+                <h2>Seleção de Produtos</h2>
+                <div class="produto-section">
+                    <h3>🛒 Adicionar Produtos ao Débito</h3>
+                    {% if produtos %}
+                    
+                    <div class="custom-dropdown">
+                        <button type="button" class="dropdown-button" id="dropdownButton">
+                            <span id="dropdownText">Selecione um produto...</span>
+                            <span class="dropdown-arrow">▼</span>
+                        </button>
+                        <div class="dropdown-menu" id="dropdownMenu">
+                            {% for produto in produtos %}
+                            <div class="dropdown-item" data-id="{{ produto.id }}" data-preco="{{ produto.preco }}" data-nome="{{ produto.nome }}">
+                                <span class="produto-nome">{{ produto.nome }}</span>
+                                <span class="produto-preco">R$ {{ produto.preco|floatformat:2 }}</span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="quantidade-section">
+                        <div></div>
+                        <div class="form-group">
+                            <label for="quantidadeInput">Quantidade</label>
+                            <input type="number" id="quantidadeInput" class="quantidade-input" min="1" value="1" placeholder="Qtd">
+                        </div>
+                        <button type="button" class="add-produto-btn" id="addProdutoBtn" onclick="adicionarProduto()" disabled>
+                            ➕ Adicionar
+                        </button>
+                    </div>
+                    
+                    {% else %}
+                    <div class="empty-produtos">
+                        <h4>📦 Nenhum produto cadastrado</h4>
+                        <p><a href="{% url 'adicionar_produto' %}">Cadastre produtos</a> antes de adicionar débitos.</p>
+                    </div>
+                    {% endif %}
+                    
+                    <div class="produtos-selecionados" id="produtosSelecionados">
+                        <!-- Produtos selecionados aparecerão aqui -->
+                    </div>
+                    
+                    <div class="total-section">
+                        <div class="total-label">💰 Total do Débito</div>
+                        <div class="total-value" id="totalValue">R$ 0,00</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="data">📅 Data do Débito</label>
+                <input type="date" id="data" name="data">
+            </div>
+
+            <!-- Campo hidden para enviar os produtos selecionados -->
+            <input type="hidden" id="produtosSelecionadosInput" name="produtos_selecionados" value="[]">
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="submitBtn" disabled>💾 Adicionar Débito</button>
+                <a href="{% url 'index' %}" class="btn btn-secondary">❌ Cancelar</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Dados do Django para JavaScript -->
+    <script>
+        const djangoData = {
+            alunoTemLimite: {{ aluno.tem_limite|yesno:"true,false" }},
+            alunoDebitoAtual: {{ aluno.get_debito_atual|default:0 }},
+            alunoLimiteCredito: {{ aluno.limite_credito|default:0 }},
+            alunoDisponivel: {{ disponivel|default:0 }}
+        };
+    </script>
+
+    <script>
+        let produtosSelecionados = [];
+        let totalGeral = 0;
+        let produtoSelecionado = null;
+
+        // Inicializar dropdown
+        document.addEventListener('DOMContentLoaded', function() {
+            const dropdownButton = document.getElementById('dropdownButton');
+            const dropdownMenu = document.getElementById('dropdownMenu');
+            const dropdownItems = document.querySelectorAll('.dropdown-item');
+            const addBtn = document.getElementById('addProdutoBtn');
+
+            // Toggle dropdown
+            dropdownButton.addEventListener('click', function() {
+                dropdownMenu.classList.toggle('show');
+                dropdownButton.classList.toggle('active');
+            });
+
+            // Fechar dropdown ao clicar fora
+            document.addEventListener('click', function(e) {
+                if (!dropdownButton.contains(e.target) && !dropdownMenu.contains(e.target)) {
+                    dropdownMenu.classList.remove('show');
+                    dropdownButton.classList.remove('active');
+                }
+            });
+
+            // Selecionar item do dropdown
+            dropdownItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    const nome = this.dataset.nome;
+                    const precoStr = this.dataset.preco;
+                    const id = this.dataset.id;
+                    
+                    // Converter vírgula para ponto antes do parseFloat
+                    const precoCorrigido = precoStr.replace(',', '.');
+                    const preco = parseFloat(precoCorrigido);
+                    
+                    console.log(`Produto: ${nome}`);
+                    console.log(`Preço original: ${precoStr}`);
+                    console.log(`Preço corrigido: ${precoCorrigido}`);
+                    console.log(`Preço final: ${preco}`);
+                    
+                    produtoSelecionado = {
+                        id: id,
+                        nome: nome,
+                        preco: preco
+                    };
+
+                    document.getElementById('dropdownText').textContent = `${nome} - R$ ${preco.toFixed(2).replace('.', ',')}`;
+                    dropdownMenu.classList.remove('show');
+                    dropdownButton.classList.remove('active');
+                    
+                    // Habilitar botão adicionar
+                    addBtn.disabled = false;
+                });
+            });
+
+            // Definir data atual como padrão
+            document.getElementById('data').valueAsDate = new Date();
+        });
+
+        function adicionarProduto() {
+            if (!produtoSelecionado) {
+                alert('Selecione um produto');
+                return;
+            }
+
+            const quantidade = parseInt(document.getElementById('quantidadeInput').value) || 1;
+
+            // Verificar se o produto já foi adicionado
+            const produtoExistente = produtosSelecionados.find(p => p.produto_id == produtoSelecionado.id);
+            
+            if (produtoExistente) {
+                produtoExistente.quantidade += quantidade;
+            } else {
+                produtosSelecionados.push({
+                    produto_id: produtoSelecionado.id,
+                    nome: produtoSelecionado.nome,
+                    preco: produtoSelecionado.preco,
+                    quantidade: quantidade
+                });
+            }
+
+            atualizarLista();
+            
+            // Limpar seleção
+            document.getElementById('dropdownText').textContent = 'Selecione um produto...';
+            document.getElementById('quantidadeInput').value = 1;
+            document.getElementById('addProdutoBtn').disabled = true;
+            produtoSelecionado = null;
+        }
+
+        function removerProduto(index) {
+            produtosSelecionados.splice(index, 1);
+            atualizarLista();
+        }
+
+        function atualizarQuantidade(index, novaQuantidade) {
+            const quantidade = parseInt(novaQuantidade);
+            if (quantidade > 0) {
+                produtosSelecionados[index].quantidade = quantidade;
+                atualizarLista();
+            }
+        }
+
+        function atualizarLista() {
+            const container = document.getElementById('produtosSelecionados');
+            const totalElement = document.getElementById('totalValue');
+            const submitBtn = document.getElementById('submitBtn');
+            const produtosSelecionadosInput = document.getElementById('produtosSelecionadosInput');
+
+            // Limpar container
+            container.innerHTML = '';
+            totalGeral = 0;
+
+            if (produtosSelecionados.length === 0) {
+                container.innerHTML = '<div style="text-align: center; color: #808080; padding: 2rem;">Nenhum produto selecionado</div>';
+            } else {
+                produtosSelecionados.forEach((produto, index) => {
+                    const subtotal = produto.preco * produto.quantidade;
+                    totalGeral += subtotal;
+
+                    const div = document.createElement('div');
+                    div.className = 'produto-item';
+                    div.innerHTML = `
+                        <div class="produto-info">
+                            <strong>${produto.nome}</strong>
+                            <div class="produto-details">
+                                ${produto.quantidade}x R$ ${produto.preco.toFixed(2)} = R$ ${subtotal.toFixed(2)}
+                            </div>
+                        </div>
+                        <div class="produto-controls">
+                            <input type="number" value="${produto.quantidade}" min="1" 
+                                   class="quantidade-control"
+                                   onchange="atualizarQuantidade(${index}, this.value)">
+                            <button type="button" class="remove-produto-btn" onclick="removerProduto(${index})">🗑️</button>
+                        </div>
+                    `;
+                    container.appendChild(div);
+                });
+            }
+
+            // Atualizar total
+            totalElement.textContent = `R$ ${totalGeral.toFixed(2)}`;
+
+            // Habilitar/desabilitar botão submit
+            submitBtn.disabled = produtosSelecionados.length === 0;
+
+            // Atualizar campo hidden
+            produtosSelecionadosInput.value = JSON.stringify(produtosSelecionados);
+
+            // Verificar limite
+            verificarLimite();
+            
+            // Atualizar display do limite
+            atualizarLimiteDisplay();
+        }
+
+        function atualizarLimiteDisplay() {
+            if (djangoData.alunoTemLimite) {
+                const debitoAtual = djangoData.alunoDebitoAtual;
+                const limite = djangoData.alunoLimiteCredito;
+                const novoDebito = debitoAtual + totalGeral;
+                const disponivel = limite - novoDebito;
+
+                // Atualizar displays
+                const debitoDisplay = document.getElementById('debitoAtualDisplay');
+                const disponivelDisplay = document.getElementById('disponivelDisplay');
+                
+                if (debitoDisplay) {
+                    debitoDisplay.textContent = novoDebito.toFixed(2);
+                }
+                
+                if (disponivelDisplay) {
+                    disponivelDisplay.textContent = disponivel.toFixed(2);
+                    // Mudar cor se disponível for negativo
+                    if (disponivel < 0) {
+                        disponivelDisplay.style.color = '#dc3545';
+                        disponivelDisplay.style.fontWeight = 'bold';
+                    } else {
+                        disponivelDisplay.style.color = '#4CAF50';
+                        disponivelDisplay.style.fontWeight = 'bold';
+                    }
+                }
+            }
+        }
+
+        function verificarLimite() {
+            if (djangoData.alunoTemLimite) {
+                const debitoAtual = djangoData.alunoDebitoAtual;
+                const limite = djangoData.alunoLimiteCredito;
+                const novoTotal = debitoAtual + totalGeral;
+                
+                const submitBtn = document.getElementById('submitBtn');
+                
+                if (novoTotal > limite) {
+                    // Mostrar aviso
+                    let avisoExistente = document.querySelector('.limite-warning');
+                    if (!avisoExistente) {
+                        const aviso = document.createElement('div');
+                        aviso.className = 'limite-warning';
+                        aviso.innerHTML = `
+                            <strong>⚠️ Não é possível adicionar este débito!</strong><br>
+                            O aluno atingiu o limite de crédito de R$ ${limite.toFixed(2)}.<br>
+                            <small>Para continuar, é necessário quitar os débitos pendentes ou aumentar o limite.</small>
+                        `;
+                        const container = document.querySelector('.form-container');
+                        const firstSection = container.querySelector('.form-section');
+                        container.insertBefore(aviso, firstSection);
+                    }
+                    submitBtn.disabled = true;
+                    submitBtn.textContent = '🚫 Limite Excedido';
+                } else {
+                    // Remover aviso se existir
+                    const avisoExistente = document.querySelector('.limite-warning');
+                    if (avisoExistente) {
+                        avisoExistente.remove();
+                    }
+                    submitBtn.disabled = produtosSelecionados.length === 0;
+                    submitBtn.textContent = '💾 Adicionar Débito';
+                }
+            }
+        }
+
+        // Permitir adicionar produto com Enter
+        document.getElementById('quantidadeInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                if (!document.getElementById('addProdutoBtn').disabled) {
+                    adicionarProduto();
+                }
+            }
+        });
+
+        // Inicializar interface
+        atualizarLista();
+    </script>
+</body>
+</html>

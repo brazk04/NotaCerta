@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciar Produtos - Delivery Salgados</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background-color: #1e1e1e;
+            min-height: 100vh;
+            color: #ffffff;
+        }
+
+        .navbar {
+            background-color: #2d2d2d;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo-container h1 {
+            font-size: 1.5rem;
+        }
+
+        .back-btn {
+            background-color: transparent;
+            border: 2px solid #ffffff;
+            color: #ffffff;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+
+        .back-btn:hover {
+            background-color: #ffffff;
+            color: #1e1e1e;
+        }
+
+        .dashboard {
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .page-header {
+            margin-bottom: 2rem;
+        }
+
+        .page-title {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            color: #ffffff;
+        }
+
+        .page-subtitle {
+            color: #808080;
+            font-size: 1rem;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background-color: #2d2d2d;
+            padding: 1.5rem;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-card p {
+            color: #808080;
+        }
+
+        .actions {
+            margin-bottom: 2rem;
+        }
+
+        .add-product-btn {
+            background-color: #ffffff;
+            color: #1e1e1e;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+        }
+
+        .add-product-btn:hover {
+            background-color: #e0e0e0;
+            transform: translateY(-1px);
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .product-card {
+            background-color: #2d2d2d;
+            border-radius: 8px;
+            padding: 1.5rem;
+            transition: transform 0.3s;
+        }
+
+        .product-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .product-card h3 {
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid #404040;
+        }
+
+        .product-info {
+            margin-bottom: 0.5rem;
+            color: #e0e0e0;
+        }
+
+        .product-info p {
+            margin-bottom: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .product-info .label {
+            color: #808080;
+            font-size: 0.9rem;
+        }
+
+        .product-info .value {
+            color: #ffffff;
+            font-weight: 500;
+        }
+
+        .product-price {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid #404040;
+        }
+
+        .product-price span {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #ffffff;
+        }
+
+        .product-actions {
+            margin-top: 1rem;
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .action-btn {
+            background-color: #333333;
+            border: 1px solid #404040;
+            color: #ffffff;
+            padding: 0.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+            flex: 1;
+            text-decoration: none;
+            text-align: center;
+        }
+
+        .action-btn:hover {
+            background-color: #404040;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #808080;
+        }
+
+        .empty-state h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .messages {
+            margin-bottom: 2rem;
+        }
+
+        .message {
+            padding: 1rem;
+            border-radius: 4px;
+            margin-bottom: 1rem;
+        }
+
+        .message.success {
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        .message.error {
+            background-color: #f44336;
+            color: white;
+        }
+    </style>
+    <script>
+        // Function to format currency in BRL
+        function formatCurrency(value) {
+            return new Intl.NumberFormat('pt-BR', {
+                style: 'currency',
+                currency: 'BRL'
+            }).format(value);
+        }
+
+        // Function to update dashboard statistics
+        function updateDashboardStats() {
+            // Get all product cards
+            const productCards = document.querySelectorAll('.product-card');
+            const totalProducts = productCards.length;
+            
+            // Calculate average price
+            let totalPrice = 0;
+            productCards.forEach(card => {
+                const priceText = card.querySelector('.product-price span:last-child').textContent;
+                const priceValue = parseFloat(priceText.replace('R$', '').replace('.', '').replace(',', '.').trim());
+                totalPrice += priceValue;
+            });
+
+            const averagePrice = totalProducts > 0 ? totalPrice / totalProducts : 0;
+
+            // Update the dashboard
+            document.getElementById('total-products').textContent = totalProducts;
+            document.getElementById('average-price').textContent = formatCurrency(averagePrice);
+
+            // Show/hide empty state
+            const emptyState = document.querySelector('.empty-state');
+            const productsGrid = document.querySelector('.products-grid');
+            
+            if (totalProducts === 0) {
+                emptyState.style.display = 'block';
+                productsGrid.style.display = 'none';
+            } else {
+                emptyState.style.display = 'none';
+                productsGrid.style.display = 'grid';
+            }
+        }
+
+        // Call updateDashboardStats when the page loads
+        document.addEventListener('DOMContentLoaded', updateDashboardStats);
+    </script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo-container">
+            <h1>Delivery Salgados</h1>
+        </div>
+        <a href="{% url 'index' %}" class="back-btn">Voltar</a>
+    </nav>
+
+    <main class="dashboard">
+        <div class="page-header">
+            <h1 class="page-title">Gerenciar Produtos</h1>
+            <p class="page-subtitle">Cadastre e gerencie os produtos da cantina</p>
+        </div>
+
+        {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+            <div class="message {% if message.tags %}{{ message.tags }}{% endif %}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="stats">
+            <div class="stat-card">
+                <h3 id="total-products">{{ produtos|length }}</h3>
+                <p>Total de Produtos</p>
+            </div>
+        </div>
+
+        <div class="actions">
+            <a href="{% url 'adicionar_produto' %}" class="add-product-btn">
+                + Adicionar Produto
+            </a>
+        </div>
+
+        <div class="products-grid">
+                {% for produto in dados %}
+                <div class="product-card">
+                    <h3>{{ produto.nome }}</h3>
+                    <div class="product-info">
+                        <p>
+                            <span class="label">ID:</span>
+                            <span class="value">{{ produto.id }}</span>
+                        </p>
+                    </div>
+                    <div class="product-price">
+                        <p>
+                            <span class="label">Preço:</span>
+                            <span>R$ {{ produto.preco|floatformat:2 }}</span>
+                        </p>
+                    </div>
+                    <div class="product-actions">
+                        <a href="{% url 'editar_produto' produto.id %}" class="action-btn">Editar</a>
+                        <a href="{% url 'excluir_produto' produto.id %}" class="action-btn" onclick="return confirm('Tem certeza que deseja excluir este produto?')">Excluir</a>
+                    </div>
+                </div>
+                {% endfor %}
+        </div>
+    </main>
+</body>
+</html>

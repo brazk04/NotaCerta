@@ -1,0 +1,606 @@
+{% load humanize %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delivery Salgados - Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background-color: #1e1e1e;
+            min-height: 100vh;
+            color: #ffffff;
+        }
+
+        .navbar {
+            background-color: #2d2d2d;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo-container h1 {
+            font-size: 1.5rem;
+        }
+
+        .logout-btn {
+            background-color: transparent;
+            border: 2px solid #ffffff;
+            color: #ffffff;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+
+        .logout-btn:hover {
+            background-color: #ffffff;
+            color: #1e1e1e;
+        }
+
+        .dashboard {
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background-color: #2d2d2d;
+            padding: 1.5rem;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-card p {
+            color: #808080;
+        }
+
+        .actions {
+            margin-bottom: 2rem;
+        }
+
+        .search-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .search-container {
+            position: relative;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 1rem 3rem 1rem 1rem;
+            background-color: #333333;
+            border: 2px solid #404040;
+            border-radius: 8px;
+            color: #ffffff;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #ffffff;
+            box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.1);
+        }
+
+        .search-input::placeholder {
+            color: #808080;
+        }
+
+        .search-clear {
+            position: absolute;
+            right: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #808080;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0;
+            width: 24px;
+            height: 24px;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.2s;
+        }
+
+        .search-clear:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+        }
+
+        .search-clear.show {
+            display: flex;
+        }
+
+        .search-results {
+            margin-top: 0.5rem;
+            color: #cccccc;
+            font-size: 0.9rem;
+            text-align: center;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .no-results {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 3rem;
+            color: #808080;
+            background-color: #2d2d2d;
+            border-radius: 8px;
+            border: 2px dashed #404040;
+        }
+
+        .no-results h3 {
+            margin-bottom: 1rem;
+            color: #ffffff;
+        }
+
+        .highlight {
+            background-color: rgba(255, 255, 255, 0.2);
+            padding: 0.1rem 0.2rem;
+            border-radius: 3px;
+        }
+
+        .add-student-btn {
+            background-color: #ffffff;
+            color: #1e1e1e;
+            border: none;
+            padding: 0.8rem 1.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+        }
+
+        .add-student-btn:hover {
+            background-color: #e0e0e0;
+            transform: translateY(-1px);
+        }
+
+        .students-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .student-card {
+            background-color: #2d2d2d;
+            border-radius: 8px;
+            padding: 1.5rem;
+            transition: transform 0.3s;
+        }
+
+        .student-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .student-card h3 {
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid #404040;
+        }
+
+        .student-info {
+            margin-bottom: 0.5rem;
+            color: #e0e0e0;
+        }
+
+        .student-info p {
+            margin-bottom: 0.5rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .student-info .label {
+            color: #808080;
+            font-size: 0.9rem;
+        }
+
+        .student-info .value {
+            color: #ffffff;
+            font-weight: 500;
+        }
+
+        .guardian-info {
+            margin: 1rem 0;
+            padding: 1rem 0;
+            border-top: 1px solid #404040;
+            border-bottom: 1px solid #404040;
+        }
+
+        .guardian-info h4 {
+            color: #808080;
+            font-size: 0.9rem;
+            margin-bottom: 0.8rem;
+        }
+
+        .student-debt {
+            margin-top: 1rem;
+            padding-top: 1rem;
+        }
+
+        .student-debt span {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #ffffff;
+        }
+
+        .student-actions {
+            margin-top: 1rem;
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .action-btn {
+            background-color: #333333;
+            border: 1px solid #404040;
+            color: #ffffff;
+            padding: 0.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+            flex: 1;
+            text-decoration: none;
+            text-align: center;
+        }
+
+        .action-btn:hover {
+            background-color: #404040;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: #808080;
+        }
+    </style>
+    <script>
+        // Function to format currency in BRL
+        function formatCurrency(value) {
+            return new Intl.NumberFormat('pt-BR', {
+                style: 'currency',
+                currency: 'BRL'
+            }).format(value);
+        }
+
+        // Function to update dashboard statistics
+        function updateDashboardStats() {
+            // Get all student cards
+            const studentCards = document.querySelectorAll('.student-card');
+            const totalStudents = studentCards.length;
+            
+            // Calculate total debt
+            let totalDebt = 0;
+            studentCards.forEach(card => {
+                const debtText = card.querySelector('.student-debt span:last-child').textContent;
+                const debtValue = parseFloat(debtText.replace('R$', '').replace('.', '').replace(',', '.').trim());
+                totalDebt += debtValue;
+            });
+
+            // Update the dashboard
+            document.getElementById('total-students').textContent = totalStudents;
+            document.getElementById('total-debt').textContent = formatCurrency(totalDebt);
+
+            // Show/hide empty state
+            const emptyState = document.querySelector('.empty-state');
+            const studentsGrid = document.querySelector('.students-grid');
+            
+            if (totalStudents === 0) {
+                emptyState.style.display = 'block';
+                studentsGrid.style.display = 'none';
+            } else {
+                emptyState.style.display = 'none';
+                studentsGrid.style.display = 'grid';
+            }
+        }
+
+        // Call updateDashboardStats when the page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM carregado');
+            updateDashboardStats();
+            initializeSearch();
+        });
+
+        // Inicializar funcionalidade de pesquisa
+        function initializeSearch() {
+            console.log('Inicializando pesquisa...');
+            
+            const searchInput = document.getElementById('searchInput');
+            const clearBtn = document.getElementById('clearSearch');
+            
+            console.log('Search input:', searchInput);
+            console.log('Clear button:', clearBtn);
+            
+            if (!searchInput) {
+                console.error('Input de pesquisa não encontrado!');
+                return;
+            }
+            
+            searchInput.addEventListener('input', function() {
+                console.log('Input detectado:', this.value);
+                const searchTerm = this.value.toLowerCase().trim();
+                
+                // Mostrar/esconder botão de limpar
+                if (searchTerm) {
+                    clearBtn.classList.add('show');
+                } else {
+                    clearBtn.classList.remove('show');
+                }
+                
+                // Filtrar alunos
+                filterStudents(searchTerm);
+            });
+        }
+
+        function filterStudents(searchTerm) {
+            console.log('Filtrando com termo:', searchTerm);
+            
+            const allCards = document.querySelectorAll('.student-card');
+            const searchResults = document.getElementById('searchResults');
+            
+            console.log('Cards encontrados:', allCards.length);
+            
+            let visibleCount = 0;
+            
+            allCards.forEach((card, index) => {
+                console.log(`Processando card ${index}`);
+                
+                if (!searchTerm) {
+                    // Mostrar todos
+                    card.style.display = 'block';
+                    visibleCount++;
+                    console.log(`Card ${index} mostrado (sem filtro)`);
+                } else {
+                    // Pegar dados do card
+                    const nomeElement = card.querySelector('h3');
+                    const numeroElement = card.querySelector('.student-info .value');
+                    
+                    console.log('Nome element:', nomeElement);
+                    console.log('Numero element:', numeroElement);
+                    
+                    if (nomeElement && numeroElement) {
+                        const nome = nomeElement.textContent.toLowerCase();
+                        const numero = numeroElement.textContent.toLowerCase();
+                        
+                        console.log(`Card ${index} - Nome: "${nome}", Numero: "${numero}"`);
+                        
+                        const matches = nome.includes(searchTerm) || numero.includes(searchTerm);
+                        
+                        if (matches) {
+                            card.style.display = 'block';
+                            visibleCount++;
+                            console.log(`Card ${index} MATCH - mostrado`);
+                        } else {
+                            card.style.display = 'none';
+                            console.log(`Card ${index} NO MATCH - escondido`);
+                        }
+                    }
+                }
+            });
+            
+            console.log('Cards visíveis:', visibleCount);
+            
+            // Mostrar resultados
+            if (!searchTerm) {
+                searchResults.textContent = '';
+            } else if (visibleCount > 0) {
+                searchResults.innerHTML = `<span style="color: #4CAF50;">✅ ${visibleCount} aluno(s) encontrado(s)</span>`;
+            } else {
+                searchResults.innerHTML = `<span style="color: #f44336;">❌ Nenhum resultado para "${searchTerm}"</span>`;
+            }
+        }
+
+        function clearSearch() {
+            console.log('Limpando pesquisa...');
+            
+            const searchInput = document.getElementById('searchInput');
+            const clearBtn = document.getElementById('clearSearch');
+            const searchResults = document.getElementById('searchResults');
+            
+            searchInput.value = '';
+            clearBtn.classList.remove('show');
+            searchResults.textContent = '';
+            
+            // Mostrar todos os cards
+            const allCards = document.querySelectorAll('.student-card');
+            allCards.forEach(card => {
+                card.style.display = 'block';
+            });
+        }
+
+        // Example function to add a new student (you'll implement this with your backend)
+        function addNewStudent(studentData) {
+            const studentsGrid = document.querySelector('.students-grid');
+            
+            const studentCard = document.createElement('div');
+            studentCard.className = 'student-card';
+            studentCard.innerHTML = `
+                <h3>${studentData.name}</h3>
+                <div class="student-info">
+                    <p>
+                        <span class="label">Numero:</span>
+                        <span class="value">${studentData.number}</span>
+                    </p>
+                    <p>
+                        <span class="label">Turma:</span>
+                        <span class="value">${studentData.class}</span>
+                    </p>
+                </div>
+                <div class="guardian-info">
+                    <h4>Responsável Legal</h4>
+                    <div class="student-info">
+                        <p>
+                            <span class="label">Nome:</span>
+                            <span class="value">${studentData.guardianName}</span>
+                        </p>
+                        <p>
+                            <span class="label">Telefone:</span>
+                            <span class="value">${studentData.guardianPhone}</span>
+                        </p>
+                    </div>
+                </div>
+                <div class="student-debt">
+                    <p>
+                        <span class="label">Débito Total:</span>
+                        <span>${formatCurrency(studentData.debt)}</span>
+                    </p>
+                </div>
+                <div class="student-actions">
+                    <button class="action-btn" onclick="addDebt(${studentData.number})">Adicionar Débito</button>
+                    <button class="action-btn" onclick="showDetails(${studentData.number})">Detalhes</button>
+                </div>
+            `;
+            
+            studentsGrid.insertBefore(studentCard, studentsGrid.firstChild);
+            updateDashboardStats();
+        }
+
+        // Example functions for the action buttons (you'll implement these with your backend)
+        function addDebt(studentNumber) {
+            // Implement add debt functionality
+            console.log(`Adding debt to student ${studentNumber}`);
+        }
+
+        function showDetails(studentNumber) {
+            // Implement show details functionality
+            console.log(`Showing details for student ${studentNumber}`);
+        }
+    </script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo-container">
+            <h1>Delivery Salgados</h1>
+        </div>
+        <a href="{% url 'entrar' %}" class="logout-btn">Sair</a>
+    </nav>
+
+    <main class="dashboard">
+        <div class="stats">
+            <div class="stat-card">
+                <h3 id="total-students">{{ dados|length }}</h3>
+                <p>Total de Alunos</p>
+            </div>
+            <div class="stat-card">
+                <h3 id="total-debt">R$ {{ total_geral|floatformat:2 }}</h3>
+                <p>Total de Débitos</p>
+            </div>
+        </div>
+
+        <div class="actions">
+            <div class="search-section">
+                <div class="search-container">
+                    <input type="text" id="searchInput" placeholder="🔍 Pesquisar aluno por nome, número ou turma..." class="search-input">
+                    <button type="button" class="search-clear" id="clearSearch" onclick="clearSearch()">×</button>
+                </div>
+                <div class="search-results" id="searchResults"></div>
+            </div>
+            
+            <div class="action-buttons">
+                <a href="{% url 'adicionar' %}" class="add-student-btn">
+                    + Adicionar Aluno
+                </a>
+                <a href="{% url 'ver_produtos' %}" class="add-student-btn">
+                    Gerenciar Produtos
+                </a>
+            </div>
+        </div>
+
+        <div class="students-grid">
+            {% if dados %}
+                {% for aluno in dados %}
+                <div class="student-card">
+                    <h3>{{ aluno.nome }}</h3>
+                    <div class="student-info">
+                        <p>
+                            <span class="label">Numero:</span>
+                            <span class="value">{{ aluno.numero }}</span>
+                        </p>
+                        <p>
+                            <span class="label">Turma:</span>
+                            <span class="value">{{ aluno.turma }}</span>
+                        </p>
+                    </div>
+                    <div class="guardian-info">
+                        <h4>Responsável Legal</h4>
+                        <div class="student-info">
+                            <p>
+                                <span class="label">Nome:</span>
+                                <span class="value">{{ aluno.nome_responsavel }}</span>
+                            </p>
+                            <p>
+                                <span class="label">Telefone:</span>
+                                <span class="value">{{ aluno.telefone_responsavel }}</span>
+                            </p>
+                        </div>
+                    </div>
+                    <div class="student-debt">
+                        <p>
+                            <span class="label">Débito Total:</span>
+                            <span>R$ {{ aluno.total_debito|floatformat:2 }}</span>
+                        </p>
+                    </div>
+                    <div class="student-actions">
+                        <a href="{% url 'excluir_aluno' aluno.id %}" class="action-btn" onclick="return confirm('Tem certeza que deseja excluir este aluno? Todos os débitos serão removidos.')">Excluir</a>
+                        <a href="{% url 'editar_aluno' aluno.id %}" class="action-btn">Editar</a>
+                        <a href="{% url 'detalhes' aluno.id %}" class="action-btn">Débitos</a>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <!-- Empty state message -->
+                <div class="empty-state">
+                    <p>Nenhum aluno cadastrado ainda.</p>
+                    <p>Clique em "Adicionar Aluno" para começar.</p>
+                </div>
+            {% endif %}
+        </div>
+    </main>
+</body>
+</html>

@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalhes do Aluno - Delivery Salgados</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background-color: #1e1e1e;
+            min-height: 100vh;
+            color: #ffffff;
+        }
+
+        .navbar {
+            background-color: #2d2d2d;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo-container h1 {
+            font-size: 1.5rem;
+        }
+
+        .back-btn {
+            background-color: transparent;
+            border: 2px solid #ffffff;
+            color: #ffffff;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+
+        .back-btn:hover {
+            background-color: #ffffff;
+            color: #1e1e1e;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .student-header {
+            background-color: #2d2d2d;
+            padding: 2rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+        }
+
+        @media (max-width: 768px) {
+            .student-header {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+            }
+        }
+
+        .info-section {
+            background-color: #333333;
+            padding: 2rem;
+            border-radius: 8px;
+            border: 1px solid #404040;
+        }
+
+        .info-section h2 {
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.8rem;
+            border-bottom: 2px solid #404040;
+            color: #ffffff;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .info-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .info-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .info-row .info-item:only-child {
+            grid-column: 1 / -1;
+        }
+
+        .info-item {
+            padding: 0.8rem;
+            background-color: #2d2d2d;
+            border-radius: 6px;
+            border: 1px solid #555555;
+        }
+
+        .info-label {
+            color: #cccccc;
+            font-size: 0.85rem;
+            margin-bottom: 0.4rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 500;
+        }
+
+        .info-value {
+            color: #ffffff;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .limite-info {
+            margin-top: 1.5rem;
+            padding: 1.5rem;
+            background: linear-gradient(135deg, #2d2d2d, #1e1e1e);
+            border: 2px solid #555555;
+            border-radius: 8px;
+        }
+
+        .limite-header {
+            margin-bottom: 1rem;
+            padding-bottom: 0.8rem;
+            border-bottom: 1px solid #555555;
+        }
+
+        .limite-header h3 {
+            color: #ffffff;
+            font-size: 1.1rem;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .limite-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.8rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .limite-row:last-child {
+            border-bottom: none;
+        }
+
+        .limite-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+        }
+
+        .limite-label {
+            color: #cccccc;
+            font-size: 0.95rem;
+            font-weight: 500;
+        }
+
+        .limite-value {
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .limite-total {
+            color: #2196F3;
+        }
+
+        .limite-usado {
+            color: #FFC107;
+        }
+
+        .limite-disponivel {
+            color: #4CAF50;
+        }
+
+        .limite-excedido {
+            color: #dc3545;
+        }
+
+        .limite-warning {
+            background: linear-gradient(135deg, #dc3545, #c82333);
+            color: white;
+            padding: 0.8rem;
+            border-radius: 6px;
+            text-align: center;
+            font-weight: 500;
+            animation: pulse 2s infinite;
+        }
+
+        .debt-history {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        .debt-history th {
+            text-align: left;
+            padding: 1rem;
+            background-color: #333333;
+            color: #ffffff;
+        }
+
+        .debt-history td {
+            padding: 1rem;
+            border-bottom: 1px solid #404040;
+        }
+
+        .debt-history tr:hover {
+            background-color: #333333;
+        }
+
+        .status-paid {
+            color: #4CAF50;
+            font-weight: bold;
+        }
+
+        .status-pending {
+            color: #FFC107;
+            font-weight: bold;
+        }
+
+        .total-section {
+            background-color: #333333;
+            padding: 1rem;
+            border-radius: 4px;
+            margin-top: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .total-label {
+            color: #808080;
+        }
+
+        .total-value {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #ffffff;
+        }
+
+        .total-debt {
+            color: #FFC107;
+        }
+
+        .total-historic {
+            color: #4CAF50;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .action-btn {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+            text-decoration: none;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background-color: #ffffff;
+            color: #1e1e1e;
+        }
+
+        .btn-primary:hover {
+            background-color: #e0e0e0;
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background-color: #333333;
+            color: #ffffff;
+            border: 1px solid #404040;
+        }
+
+        .btn-secondary:hover {
+            background-color: #404040;
+            transform: translateY(-1px);
+        }
+
+        .limite-info {
+            background-color: #404040;
+            padding: 1rem;
+            border-radius: 4px;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+        }
+
+        .limite-warning {
+            background-color: #dc3545;
+            color: white;
+            padding: 0.8rem;
+            border-radius: 4px;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .produtos-list {
+            color: #cccccc;
+            font-size: 0.85rem;
+            margin-top: 0.3rem;
+        }
+
+        .messages {
+            margin-bottom: 2rem;
+        }
+
+        .message {
+            padding: 1rem;
+            border-radius: 4px;
+            margin-bottom: 1rem;
+        }
+
+        .message.success {
+            background-color: #4CAF50;
+            color: white;
+        }
+
+        .message.error {
+            background-color: #f44336;
+            color: white;
+        }
+
+        .message.info {
+            background-color: #2196F3;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="logo-container">
+            <h1>Delivery Salgados</h1>
+        </div>
+        <a href="{% url 'index' %}" class="back-btn">Voltar</a>
+    </nav>
+
+    <div class="container">
+        {% if messages %}
+        <div class="messages">
+            {% for message in messages %}
+            <div class="message {% if message.tags %}{{ message.tags }}{% endif %}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+        
+        <div class="student-header">
+            <div class="info-section">
+                <h2>👤 Informações do Aluno</h2>
+                <div class="info-row">
+                    <div class="info-item">
+                        <div class="info-label">Nome Completo</div>
+                        <div class="info-value">{{ dados.nome }}</div>
+                    </div>
+                </div>
+                
+                <div class="info-row">
+                    <div class="info-item">
+                        <div class="info-label">Número</div>
+                        <div class="info-value">{{ dados.numero }}</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-label">Turma</div>
+                        <div class="info-value">{{ dados.turma }}</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="info-section">
+                <h2>👨‍👩‍👧‍👦 Responsável Legal</h2>
+                <div class="info-row">
+                    <div class="info-item">
+                        <div class="info-label">Nome do Responsável</div>
+                        <div class="info-value">{{ dados.nome_responsavel }}</div>
+                    </div>
+                </div>
+                
+                <div class="info-row">
+                    <div class="info-item">
+                        <div class="info-label">Telefone</div>
+                        <div class="info-value">{{ dados.telefone_responsavel }}</div>
+                    </div>
+                </div>
+                
+                {% if dados.tem_limite %}
+                <div class="limite-info">
+                    <div class="limite-header">
+                        <h3>💳 Controle de Crédito</h3>
+                    </div>
+                    
+                    <div class="limite-row">
+                        <div class="limite-item">
+                            <span class="limite-label">Limite de Crédito:</span>
+                            <span class="limite-value limite-total">R$ {{ dados.limite_credito|floatformat:2 }}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="limite-row">
+                        <div class="limite-item">
+                            <span class="limite-label">Débito Atual:</span>
+                            <span class="limite-value limite-usado">R$ {{ total_debt|floatformat:2 }}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="limite-row">
+                        <div class="limite-item">
+                            <span class="limite-label">Disponível:</span>
+                            <span class="limite-value {% if disponivel < 0 %}limite-excedido{% else %}limite-disponivel{% endif %}">
+                                R$ {{ disponivel|floatformat:2 }}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    {% if total_debt >= dados.limite_credito %}
+                    <div class="limite-warning" style="margin-top: 1rem;">
+                        ⚠️ Limite de crédito atingido!
+                    </div>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="info-section">
+            <h2>Histórico Financeiro</h2>
+            
+            <div class="total-section">
+                <span class="total-label">Débito Atual (Pendente)</span>
+                <span class="total-value total-debt">R$ {{ total_debt|floatformat:2 }}</span>
+            </div>
+            
+            <div class="total-section">
+                <span class="total-label">Total Histórico</span>
+                <span class="total-value total-historic">R$ {{ total_historico|floatformat:2 }}</span>
+            </div>
+
+            <div style="margin: 2rem 0;">
+                <h2>📋 Histórico de Débitos</h2>
+                
+                <table class="debt-history">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Data</th>
+                            <th>Produtos</th>
+                            <th>Valor</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for debt in dados.debito_set.all %}
+                        <tr>
+                            <td><strong>{{ debt.id }}</strong></td>
+                            <td>{{ debt.data|date:"d/m/Y H:i" }}</td>
+                            <td>
+                                {% if debt.debitoitem_set.all %}
+                                    {% for item in debt.debitoitem_set.all %}
+                                        {{ item.quantidade }}x {{ item.produto.nome }}{% if not forloop.last %}, {% endif %}
+                                    {% endfor %}
+                                {% else %}
+                                    <em style="color: #999;">Produtos não especificados</em>
+                                {% endif %}
+                            </td>
+                            <td><strong>R$ {{ debt.valor|floatformat:2 }}</strong></td>
+                            <td>
+                                {% if debt.pago %}
+                                    <span class="status-paid">✅ Pago</span>
+                                {% else %}
+                                    <span class="status-pending">⏳ Pendente</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="5" style="text-align: center; color: #808080; padding: 3rem; font-style: italic;">
+                                <strong>📝 Nenhum débito foi adicionado ainda</strong><br>
+                                <small>Clique em "Adicionar Débito" para criar o primeiro registro</small>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                
+                {% if dados.debito_set.all %}
+                <div style="margin-top: 1rem; text-align: center; color: #999; font-size: 0.9rem;">
+                    Total de {{ dados.debito_set.count }} débito{{ dados.debito_set.count|pluralize }} registrado{{ dados.debito_set.count|pluralize }}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="action-buttons">
+            <a href="{% url 'adicionar_debito' dados.id %}" class="action-btn btn-primary">Adicionar Débito</a>
+            {% if total_debt > 0 %}
+            <a href="{% url 'zerar_debito' dados.id %}" class="action-btn btn-secondary" 
+               onclick="return confirm('Tem certeza que deseja zerar todos os débitos pendentes? O histórico será mantido.')">
+               Zerar Débitos
+            </a>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        // Remover script das abas já que agora temos apenas uma tabela
+    </script>
+</body>
+</html>
